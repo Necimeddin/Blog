@@ -1,0 +1,91 @@
+﻿@model User
+
+<h2>@Model.Username'in Profili</h2>
+
+@if ((bool)ViewBag.IsMyProfile)
+{
+    <a class="btn btn-primary mb-3" asp-action="CreateBlog">Create New Blog</a>
+}
+else
+{
+    <form asp-action="@((bool)ViewBag.IsFollowing ? "Unfollow" : "Follow")" asp-route-id="@Model.Id" method="post" class="mb-3">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="btn btn-@((bool)ViewBag.IsFollowing ? "danger" : "success")">
+            @((bool)ViewBag.IsFollowing ? "Unfollow" : "Follow")
+        </button>
+    </form>
+}
+
+<h3>Blogs</h3>
+
+@if (ViewBag.Blogs != null && ((List<BlogPost>)ViewBag.Blogs).Any())
+{
+    <ul class="list-group mb-4">
+        @foreach (var blog in (List<BlogPost>)ViewBag.Blogs)
+        {
+            <li class="list-group-item">
+                <div>
+                    <strong>@blog.Title</strong>
+                    <small class="text-muted">— @blog.CreatedAt.ToShortDateString()</small>
+                    @if (!blog.IsPublic)
+                    {
+                        <span class="badge bg-secondary ms-2">Private</span>
+                    }
+                </div>
+                <p>@blog.Content</p>
+
+                @if ((bool)ViewBag.IsMyProfile)
+                {
+                    <a asp-controller="Blog" asp-action="Edit" asp-route-id="@blog.Id" class="btn btn-sm btn-warning me-1">Edit</a>
+                    <a asp-controller="Blog" asp-action="Delete" asp-route-id="@blog.Id" class="btn btn-sm btn-danger me-1">Delete</a>
+                }
+                <a asp-controller="Blog" asp-action="Details" asp-route-id="@blog.Id" class="btn btn-sm btn-info">View</a>
+            </li>
+        }
+    </ul>
+}
+else
+{
+    <p>Blog yoxdur.</p>
+}
+
+@if ((bool)ViewBag.IsMyProfile)
+{
+    <h3>İzlədiklərin</h3>
+    @if (Model.Following != null && Model.Following.Any())
+    {
+        <ul class="list-group mb-4">
+            @foreach (var follow in Model.Following)
+            {
+                <li class="list-group-item">
+                    <a asp-controller="Profile" asp-action="ViewProfile" asp-route-id="@follow.FollowingId">
+                        @follow.Following.Username
+                    </a>
+                </li>
+            }
+        </ul>
+    }
+    else
+    {
+        <p>Heç kimi izləmirsən.</p>
+    }
+
+    <h3>İzləyənlər</h3>
+    @if (Model.Followers != null && Model.Followers.Any())
+    {
+        <ul class="list-group">
+            @foreach (var follower in Model.Followers)
+            {
+                <li class="list-group-item">
+                    <a asp-controller="Profile" asp-action="ViewProfile" asp-route-id="@follower.FollowerId">
+                        @follower.Follower.Username
+                    </a>
+                </li>
+            }
+        </ul>
+    }
+    else
+    {
+        <p>Heç kəs səni izləmir.</p>
+    }
+}

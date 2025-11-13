@@ -1,0 +1,43 @@
+﻿@model IEnumerable<BlogPost>
+@using Blog.Models
+
+<h2>User's Blogs</h2>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Title</th>
+            <th>Created At</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var blog in Model)
+        {
+            <tr>
+                <td>@blog.Title</td>
+                <td>@blog.CreatedAt.ToString("yyyy-MM-dd")</td>
+                <td>
+                    @switch (blog.Status)
+                    {
+                        case BlogStatus.Public:
+                            <span class="badge bg-success">Public</span>
+                            break;
+                        case BlogStatus.Private:
+                            <span class="badge bg-warning text-dark">Private</span>
+                            break;
+                        case BlogStatus.Hidden:
+                            <span class="badge bg-danger">Hidden</span>
+                            break;
+                    }
+                </td>
+                <td>
+                    <a class="btn btn-sm btn-success" asp-action="SetStatus" asp-route-blogId="@blog.Id" asp-route-status="Public">Public</a>
+                    <a class="btn btn-sm btn-warning" asp-action="SetStatus" asp-route-blogId="@blog.Id" asp-route-status="Private">Private</a>
+                    <a class="btn btn-sm btn-danger" asp-action="SetStatus" asp-route-blogId="@blog.Id" asp-route-status="Hidden">Hidden</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

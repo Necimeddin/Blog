@@ -1,0 +1,152 @@
+﻿@model User
+
+<div class="container px-4 px-lg-5 mt-4">
+    <h2 class="mb-4">My Profile</h2>
+
+    <a class="btn btn-primary mb-4" asp-action="CreateBlog">
+        <i class="fas fa-plus"></i> Create New Blog
+    </a>
+
+    <!-- My Blogs -->
+    <h3 class="mb-3">My Blogs</h3>
+    @if (Model.BlogPosts != null && Model.BlogPosts.Any())
+    {
+        <div class="row row-cols-1 row-cols-md-2 g-4">
+            @foreach (var blog in Model.BlogPosts.OrderByDescending(b => b.CreatedAt))
+            {
+                <div class="col">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title">@blog.Title</h5>
+                            <p class="card-text text-truncate" style="max-height: 60px;">
+                                @blog.Content
+                            </p>
+                        </div>
+                        <div class="card-footer d-flex justify-content-between align-items-center">
+                            <small class="text-muted">@blog.CreatedAt.ToString("MMMM dd, yyyy")</small>
+                            <div>
+                                <a class="btn btn-sm btn-outline-primary me-1"
+                                   asp-controller="Blog"
+                                   asp-action="Edit"
+                                   asp-route-id="@blog.Id">Edit</a>
+
+                                <!-- Delete Button triggers modal -->
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-danger me-1"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#deleteModal"
+                                        data-blog-id="@blog.Id"
+                                        data-blog-title="@blog.Title">
+                                    Delete
+                                </button>
+
+                                <a class="btn btn-sm btn-outline-secondary"
+                                   asp-controller="Blog"
+                                   asp-action="Details"
+                                   asp-route-id="@blog.Id">View</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <p>No blogs yet.</p>
+    }
+
+    <!-- Following -->
+    <h3 class="mt-5 mb-3">İzlədiklərin</h3>
+    @if (Model.Following != null && Model.Following.Any())
+    {
+        <div class="row row-cols-1 row-cols-md-3 g-3">
+            @foreach (var follow in Model.Following)
+            {
+                <div class="col">
+                    <div class="card shadow-sm text-center h-100">
+                        <div class="card-body">
+                            <h6 class="card-title">@follow.Following.Username</h6>
+                        </div>
+                        <div class="card-footer">
+                            <a class="btn btn-sm btn-outline-primary"
+                               asp-controller="Profile"
+                               asp-action="ViewProfile"
+                               asp-route-id="@follow.FollowingId">Profile bax</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <p>Heç kimi izləmirsen.</p>
+    }
+
+    <!-- Followers -->
+    <h3 class="mt-5 mb-3">İzləyənlər</h3>
+    @if (Model.Followers != null && Model.Followers.Any())
+    {
+        <div class="row row-cols-1 row-cols-md-3 g-3">
+            @foreach (var follower in Model.Followers)
+            {
+                <div class="col">
+                    <div class="card shadow-sm text-center h-100">
+                        <div class="card-body">
+                            <h6 class="card-title">@follower.Follower.Username</h6>
+                        </div>
+                        <div class="card-footer">
+                            <a class="btn btn-sm btn-outline-primary"
+                               asp-controller="Profile"
+                               asp-action="ViewProfile"
+                               asp-route-id="@follower.FollowerId">Profile bax</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <p>Heç kəs səni izləmir.</p>
+    }
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="deleteModalLabel">Delete Blog</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Bu blogu silmek isteyirsen <strong id="blogTitle"></strong>?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form id="deleteForm" method="post">
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        var deleteModal = document.getElementById('deleteModal');
+        deleteModal.addEventListener('show.bs.modal', function (event) {
+            var button = event.relatedTarget;
+            var blogId = button.getAttribute('data-blog-id');
+            var blogTitle = button.getAttribute('data-blog-title');
+
+            var titlePlaceholder = deleteModal.querySelector('#blogTitle');
+            titlePlaceholder.textContent = blogTitle;
+
+            var form = deleteModal.querySelector('#deleteForm');
+            form.action = '/Blog/DeleteConfirmed/' + blogId;
+        });
+    </script>
+}

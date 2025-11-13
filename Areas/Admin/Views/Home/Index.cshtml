@@ -1,0 +1,145 @@
+﻿@using Blog.ViewModels
+@model AdminDashboardVM
+
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    var username = User.Identity.Name ?? "Admin";
+}
+
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Xoş gəlmisiniz, @username 👋</h1>
+</div>
+
+<div class="row">
+
+    <!-- Total Users -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-primary shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                            Ümumi istifadəçilər
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.TotalUsers</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-users fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Total Blogs -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-success shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                            Ümumi Bloqlar
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.TotalBlogs</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-blog fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Blocked Users -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-danger shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">
+                            Bloklanmış İstifadəçilər
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.BlockedUsers</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-user-slash fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activities Table -->
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Son Fəaliyyətlər</h6>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th>İstifadəçi</th>
+                        <th>Fəaliyyət</th>
+                        <th>Tarix</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.RecentActivities)
+                    {
+                        <tr>
+                            <td>@item.Username</td>
+                            <td>@item.Action</td>
+                            <td>@item.Date.ToString("dd MMM yyyy")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/admin/vendor/chart.js/Chart.min.js"></script>
+
+    <!-- Area Chart -->
+    <script>
+        var ctx = document.getElementById("myAreaChart");
+        var myLineChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ["İyun", "İyul", "Avq", "Sen", "Okt", "Noy"],
+                datasets: [{
+                    label: "Bloqlar",
+                    data: [10, 15, 22, 18, 30, 25],
+                    backgroundColor: "rgba(78, 115, 223, 0.1)",
+                    borderColor: "rgba(78, 115, 223, 1)",
+                }],
+            },
+            options: {
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+
+        // Pie Chart
+        var ctx2 = document.getElementById("myPieChart");
+        var myPieChart = new Chart(ctx2, {
+            type: 'doughnut',
+            data: {
+                labels: ["Public", "Private"],
+                datasets: [{
+                    data: [65, 35],
+                    backgroundColor: ['#1cc88a', '#858796'],
+                }],
+            },
+            options: {
+                maintainAspectRatio: false,
+                cutout: '70%'
+            }
+        });
+    </script>
+}

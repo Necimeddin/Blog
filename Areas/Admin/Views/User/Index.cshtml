@@ -1,0 +1,39 @@
+﻿@model IEnumerable<User>
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Message"]
+    </div>
+}
+<h2>Users</h2>
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Status</th>
+            <th>Əməliyyatlar</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var user in Model)
+        {
+            <tr>
+                <td>@user.Username</td>
+                <td>@user.Email</td>
+                <td>@(user.IsBlocked ? "Blocked" : "Active")</td>
+                <td>
+                    @if (!user.IsBlocked)
+                    {
+                        <a class="btn btn-sm btn-danger" asp-action="Block" asp-route-id="@user.Id">Block</a>
+                    }
+                    else
+                    {
+                        <a class="btn btn-sm btn-success" asp-action="Unblock" asp-route-id="@user.Id">Unblock</a>
+                    }
+                    <a class="btn btn-sm btn-primary" asp-action="Blogs" asp-route-id="@user.Id">View Blogs</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

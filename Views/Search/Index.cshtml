@@ -1,0 +1,58 @@
+﻿@using Blog.ViewModels
+@model SearchVM
+
+<h2>Search Results for "@Model.Query"</h2>
+
+@if ((Model.Users != null && Model.Users.Any()) || (Model.Blogs != null && Model.Blogs.Any()))
+{
+    <!-- Users -->
+    @if (Model.Users != null && Model.Users.Any())
+    {
+        <h3>Users</h3>
+        <div class="row row-cols-1 row-cols-md-3 g-3 mb-4">
+            @foreach (var user in Model.Users)
+            {
+                <div class="col">
+                    <div class="card shadow-sm text-center h-100">
+                        <div class="card-body">
+                            <h6 class="card-title">@user.Username</h6>
+                        </div>
+                        <div class="card-footer">
+                            <a class="btn btn-sm btn-outline-primary"
+                               asp-controller="Profile"
+                               asp-action="ViewProfile"
+                               asp-route-id="@user.Id">View Profile</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    <!-- Blogs -->
+    @if (Model.Blogs != null && Model.Blogs.Any())
+    {
+        <h3>Blogs</h3>
+        <div class="row row-cols-1 row-cols-md-2 g-4">
+            @foreach (var blog in Model.Blogs)
+            {
+                <div class="col">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title">@blog.Title</h5>
+                            <p class="card-text text-truncate" style="max-height: 60px;">@blog.Content</p>
+                            <small class="text-muted">By @blog.User.Username on @blog.CreatedAt.ToShortDateString()</small>
+                        </div>
+                        <div class="card-footer d-flex justify-content-between align-items-center">
+                            <a asp-controller="Blog" asp-action="Details" asp-route-id="@blog.Id" class="btn btn-sm btn-info">View</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+}
+else
+{
+    <p>Yazıçı və ya blog tapılmadı.</p>
+}
